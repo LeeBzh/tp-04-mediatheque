@@ -15,3 +15,4 @@ La CI est verte car le test est relancé jusqu'à deux fois dans la CI
 
 lien vers le rapport : https://leebzh.github.io/tp-04-mediatheque/
 
+ajout d'un job pour conserver l'historique du rapport précédent

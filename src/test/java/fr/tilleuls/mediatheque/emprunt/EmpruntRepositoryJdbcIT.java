@@ -5,6 +5,7 @@ import fr.tilleuls.mediatheque.model.Categorie;
 import fr.tilleuls.mediatheque.model.Document;
 import fr.tilleuls.mediatheque.model.Emprunt;
 import fr.tilleuls.mediatheque.model.TypeDocument;
+import io.qameta.allure.Epic;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -19,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Nécessite une base PostgreSQL. Variables d'environnement :
  * MEDIATHEQUE_DB_URL, MEDIATHEQUE_DB_USER, MEDIATHEQUE_DB_PASSWORD.
  */
+@Epic("Emprunts")
 @EnabledIfEnvironmentVariable(named = "MEDIATHEQUE_DB_URL", matches = ".+")
 class EmpruntRepositoryJdbcIT {
 

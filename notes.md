@@ -11,7 +11,6 @@ La CI est verte car le test est relancé jusqu'à deux fois dans la CI
 <rerunFailingTestsCount>2</rerunFailingTestsCount>
 ```
 
-
 ## MED-402
 
 lien vers le rapport : https://leebzh.github.io/tp-04-mediatheque/

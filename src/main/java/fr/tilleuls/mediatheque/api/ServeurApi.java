@@ -122,11 +122,24 @@ public class ServeurApi {
             repondre(echange, 500, new Erreur("Erreur interne"));
         } finally {
             String methode = echange.getRequestMethod();
-            String chemin = echange.getRequestURI().getPath();
-            requetes.labelValues(methode, chemin, String.valueOf(echange.getResponseCode())).inc();
-            durees.labelValues(methode, chemin).observe((System.nanoTime() - debut) / 1e9);
+            String route = route(echange.getRequestURI().getPath());
+            requetes.labelValues(methode, route, String.valueOf(echange.getResponseCode())).inc();
+            durees.labelValues(methode, route).observe((System.nanoTime() - debut) / 1e9);
             echange.close();
         }
+    }
+
+    static String route(String chemin) {
+        if (chemin.startsWith("/api/documents/")) {
+            return "/api/documents/{code}";
+        }
+        if (chemin.startsWith("/api/adherents/") && chemin.endsWith("/reservations")) {
+            return "/api/adherents/{numero}/reservations";
+        }
+        return switch (chemin) {
+            case "/", "/health", "/metrics", "/api/documents", "/api/emprunts", "/api/reservations" -> chemin;
+            default -> "autre";
+        };
     }
 
     private void router(HttpExchange echange) throws IOException {
@@ -308,8 +321,13 @@ public class ServeurApi {
         // Les réponses (disponibilité, réservations) changent à chaque emprunt : pas de cache.
         entetes.set("Cache-Control", "no-store");
         if (type.startsWith("text/html")) {
-            entetes.set("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'");
+            entetes.set("Content-Security-Policy",
+                    "default-src 'none'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'");
             entetes.set("X-Frame-Options", "DENY");
+            entetes.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
+            entetes.set("Cross-Origin-Embedder-Policy", "require-corp");
+            entetes.set("Cross-Origin-Opener-Policy", "same-origin");
+            entetes.set("Cross-Origin-Resource-Policy", "same-origin");
         }
         echange.sendResponseHeaders(statut, corps.length);
         try (OutputStream sortie = echange.getResponseBody()) {
